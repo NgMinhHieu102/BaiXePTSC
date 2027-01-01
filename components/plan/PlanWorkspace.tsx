@@ -343,8 +343,26 @@ export function PlanWorkspace({initialScope='b2',initialMode='2d'}:{initialScope
 
         {/* ------------------------------------------------- vùng làm việc */}
         {mode === '3d' ? (
-          <div className="flex min-h-0 flex-1">
+          <div className="flex min-h-0 flex-1 relative">
             {scope === 'all3d' ? <CombinedPark3D model={model} registerExport={registerExport3d}/> : scope === 'b2' ? <Lot2Park3D registerExport={registerExport3d}/> : <Park3D model={model} report={report} registerExport={registerExport3d} />}
+            
+            {/* Mobile Inspector Button for 3D view - chỉ Bãi 1 */}
+            {scope === 'b1' && (
+              <div className="lg:hidden absolute bottom-4 right-4 z-50">
+                <button
+                  onClick={() => setMobileDrawer(true)}
+                  className="flex h-14 w-14 items-center justify-center rounded-full bg-ink text-panel shadow-lg hover:bg-ink/90 transition-colors"
+                  aria-label="Mở bảng điều khiển"
+                >
+                  <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2}>
+                    <rect x="3" y="3" width="7" height="7" rx="1" />
+                    <rect x="14" y="3" width="7" height="7" rx="1" />
+                    <rect x="14" y="14" width="7" height="7" rx="1" />
+                    <rect x="3" y="14" width="7" height="7" rx="1" />
+                  </svg>
+                </button>
+              </div>
+            )}
           </div>
         ) : (
         <div className="flex min-h-0 flex-1">
@@ -431,7 +449,7 @@ export function PlanWorkspace({initialScope='b2',initialMode='2d'}:{initialScope
 
           {scope === 'b1' && <div className="hidden lg:block"><Inspector params={params} update={update} model={model} report={report} onReset={reset} /></div>}
 
-          {/* Mobile Inspector Button - chỉ hiện cho Bãi 1 trên mobile */}
+          {/* Mobile Inspector Button - chỉ hiện cho Bãi 1 trên mobile, ở chế độ 2D */}
           {scope === 'b1' && (
             <div className="lg:hidden fixed bottom-4 right-4 z-50">
               <button
@@ -449,41 +467,41 @@ export function PlanWorkspace({initialScope='b2',initialMode='2d'}:{initialScope
             </div>
           )}
 
-          {/* Mobile Inspector Drawer */}
-          {scope === 'b1' && mobileDrawer && (
-            <div className="lg:hidden fixed inset-0 z-50 flex items-end">
-              {/* Backdrop */}
-              <div 
-                className="absolute inset-0 bg-ink/60 backdrop-blur-sm"
-                onClick={() => setMobileDrawer(false)}
-              />
+        </div>
+        )}
+
+        {/* Mobile Inspector Drawer - đặt ngoài điều kiện mode để hoạt động cho cả 2D và 3D */}
+        {scope === 'b1' && mobileDrawer && (
+          <div className="lg:hidden fixed inset-0 z-50 flex items-end">
+            {/* Backdrop */}
+            <div 
+              className="absolute inset-0 bg-ink/60 backdrop-blur-sm"
+              onClick={() => setMobileDrawer(false)}
+            />
+            
+            {/* Drawer */}
+            <div className="relative w-full max-h-[85vh] bg-panel rounded-t-2xl shadow-2xl flex flex-col animate-slide-up">
+              {/* Handle bar */}
+              <div className="flex justify-center py-3 border-b border-line">
+                <div className="w-12 h-1 bg-line-2 rounded-full" />
+              </div>
               
-              {/* Drawer */}
-              <div className="relative w-full max-h-[85vh] bg-panel rounded-t-2xl shadow-2xl flex flex-col animate-slide-up">
-                {/* Handle bar */}
-                <div className="flex justify-center py-3 border-b border-line">
-                  <div className="w-12 h-1 bg-line-2 rounded-full" />
-                </div>
-                
-                {/* Content */}
-                <div className="flex-1 overflow-y-auto">
-                  <Inspector params={params} update={update} model={model} report={report} onReset={reset} />
-                </div>
-                
-                {/* Close button */}
-                <div className="sticky bottom-0 border-t border-line bg-panel px-4 py-3">
-                  <button
-                    onClick={() => setMobileDrawer(false)}
-                    className="w-full h-11 rounded-lg bg-ink text-panel font-medium text-sm hover:bg-ink/90 transition-colors"
-                  >
-                    Đóng
-                  </button>
-                </div>
+              {/* Content */}
+              <div className="flex-1 overflow-y-auto">
+                <Inspector params={params} update={update} model={model} report={report} onReset={reset} />
+              </div>
+              
+              {/* Close button */}
+              <div className="sticky bottom-0 border-t border-line bg-panel px-4 py-3">
+                <button
+                  onClick={() => setMobileDrawer(false)}
+                  className="w-full h-11 rounded-lg bg-ink text-panel font-medium text-sm hover:bg-ink/90 transition-colors"
+                >
+                  Đóng
+                </button>
               </div>
             </div>
-          )}
-
-        </div>
+          </div>
         )}
       </div>
 
