@@ -530,7 +530,7 @@ export function Inspector(props: InspectorProps) {
   const totalRows = props.model.rows.filter((r) => r.count > 0).length
   const errorCount = props.report.issues.filter((i) => i.severity === 'error').length
   return (
-    <aside className="flex w-[404px] shrink-0 flex-col border-l border-line bg-panel">
+    <aside className="flex w-full lg:w-[404px] shrink-0 flex-col lg:border-l border-line bg-panel">
       <div className="grid grid-cols-2 gap-px border-b border-line bg-line">
         <StatCell
           label="Tổng xe · từ dữ liệu"
@@ -561,7 +561,7 @@ export function Inspector(props: InspectorProps) {
         />
       </div>
 
-      <div role="tablist" aria-label="Bảng điều khiển" className="flex shrink-0 border-b border-line px-2">
+      <div role="tablist" aria-label="Bảng điều khiển" className="flex shrink-0 border-b border-line px-2 overflow-x-auto">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -570,7 +570,7 @@ export function Inspector(props: InspectorProps) {
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
             className={cn(
-              'relative px-3 py-2.5 text-[12px] font-medium transition-colors',
+              'relative px-3 py-2.5 text-[12px] font-medium transition-colors whitespace-nowrap',
               tab === t.id ? 'text-ink' : 'text-ink-3 hover:text-ink-2',
             )}
           >
