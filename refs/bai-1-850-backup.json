@@ -1,0 +1,38 @@
+{
+  "yard": "Bai 1 (PMC) - 1524 m2",
+  "backupOf": "feat/bai-2-2d truoc khi bo sung Bai 2",
+  "gitTag": "bai1-850-baseline",
+  "gitCommit": "099d0ca",
+  "totalBikes": 850,
+  "midBikes": 480,
+  "outerBikes": 370,
+  "params": {
+    "lotArea": 1524,
+    "bayW": 0.56,
+    "bayL": 1.85,
+    "bikeW": 0.5,
+    "bikeL": 1.7,
+    "planter": 1,
+    "aisleSide": 1.4,
+    "aisleRight": 1.5,
+    "aisleTop": 1.3,
+    "aisleBottom": 1.3,
+    "aisleInter": 1.4,
+    "aisleEntrance": 1.5,
+    "aisleCanopy": 1.2,
+    "minAccess": 1.2,
+    "gateLane": 1.5,
+    "gateRearW": 1.2,
+    "canopyRows": 3,
+    "midColumns": 1,
+    "midPerRow": 30,
+    "counts": {
+      "T1A": 30, "T1B": 30, "T2A": 30, "T2B": 30, "T3A": 30, "T3B": 30, "T4A": 30, "T4B": 30,
+      "D1A": 30, "D1B": 30, "D2A": 30, "D2B": 30, "D3A": 30, "D3B": 30, "D4A": 30, "D4B": 30,
+      "VTA": 24, "VTB": 24,
+      "TL1A": 25, "TL1B": 25, "TL2A": 24, "TL2B": 24,
+      "PR1A": 20, "PR1B": 20, "PR2A": 26, "PR2B": 26,
+      "MC1": 44, "MC2": 44, "MC3": 44
+    }
+  }
+}

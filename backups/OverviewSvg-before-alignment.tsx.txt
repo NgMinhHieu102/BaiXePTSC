@@ -1,0 +1,672 @@
+'use client'
+
+import type { CSSProperties, Ref } from 'react'
+import type { CheckReport } from '@/lib/plan/checks'
+import { fmt, fmtInt } from '@/lib/plan/checks'
+import type { B2Model, B2Zone } from '@/lib/plan/bai2'
+import type { Pt, PlanModel } from '@/lib/plan/types'
+import { PlanLayer, SheetDefs, type SheetView } from './SheetSvg'
+import { PALETTE as C, FONT_MONO, FONT_SANS, monoWidth } from './theme'
+
+/** Màu nhận diện Bãi 2 (theo nét viền xanh trên ảnh phác thảo). */
+const B2_BLUE = '#2b5f9e'
+
+export type OverviewScope = 'all' | 'b2'
+
+export interface OverviewGeometry {
+  SW: number
+  SH: number
+  b1x: number
+  b1y: number
+  b2x: number
+  b2y: number
+  table: { x: number; y: number; w: number }
+  headerH: number
+}
+
+export function overviewGeometry(b2: B2Model, b1H: number, scope: OverviewScope): OverviewGeometry {
+  const tableW = 29
+  if (scope === 'b2') {
+    const b2x = 7.4
+    const b2y = 12.4
+    const tableX = b2x + 46.75 + 5.6
+    return {
+      SW: tableX + tableW + 3.6,
+      SH: b2y + b2.canopy.y + b2.canopy.h + 7.2,
+      b1x: 0,
+      b1y: 0,
+      b2x,
+      b2y,
+      table: { x: tableX, y: 11.0, w: tableW },
+      headerH: 8.6,
+    }
+  }
+  const b1x = 8.0
+  const b1y = 12.4
+  const b2x = b1x + b2.offset.x
+  const b2y = b1y + b2.offset.y
+  const right = b2x + 47.6
+  const tableX = right + 4.2
+  return {
+    SW: tableX + tableW + 3.4,
+    SH: Math.max(b1y + b1H + 5.6, b2y + b2.canopy.y + b2.canopy.h + 7.2),
+    b1x,
+    b1y,
+    b2x,
+    b2y,
+    table: { x: tableX, y: 11.6, w: tableW },
+    headerH: 8.6,
+  }
+}
+
+/* ------------------------------------------------------------------ helpers */
+
+function polyPath(pts: Pt[], close = true): string {
+  return pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(3)} ${p.y.toFixed(3)}`).join(' ') + (close ? ' Z' : '')
+}
+
+function Arrow({ x0, y0, x1, y1, color = C.green, width = 0.14, head = 0.62 }: { x0: number; y0: number; x1: number; y1: number; color?: string; width?: number; head?: number }) {
+  const dx = x1 - x0
+  const dy = y1 - y0
+  const len = Math.hypot(dx, dy)
+  if (len < 1e-6) return null
+  const ux = dx / len
+  const uy = dy / len
+  const nx = -uy
+  const ny = ux
+  const bx = x1 - ux * head
+  const by = y1 - uy * head
+  return (
+    <g stroke={color} fill="none" strokeLinecap="round">
+      <line x1={x0} y1={y0} x2={bx} y2={by} strokeWidth={width} />
+      <path d={`M ${x1} ${y1} L ${(bx + nx * head * 0.55).toFixed(3)} ${(by + ny * head * 0.55).toFixed(3)} L ${(bx - nx * head * 0.55).toFixed(3)} ${(by - ny * head * 0.55).toFixed(3)} Z`} fill={color} stroke="none" />
+    </g>
+  )
+}
+
+function CurveArrow({ d, tip, dir, color, width = 0.14, head = 0.64 }: { d: string; tip: Pt; dir: Pt; color: string; width?: number; head?: number }) {
+  const len = Math.hypot(dir.x, dir.y) || 1
+  const ux = dir.x / len
+  const uy = dir.y / len
+  const hw = head * 0.55
+  const bx = tip.x - ux * head
+  const by = tip.y - uy * head
+  const nx = -uy
+  const ny = ux
+  return (
+    <g>
+      <path d={d} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={`M ${tip.x.toFixed(3)} ${tip.y.toFixed(3)} L ${(bx + nx * hw).toFixed(3)} ${(by + ny * hw).toFixed(3)} L ${(bx - nx * hw).toFixed(3)} ${(by - ny * hw).toFixed(3)} Z`} fill={color} />
+    </g>
+  )
+}
+
+function Tag({ x, y, text, size = 0.5, tone = C.ink, fill = C.paper, stroke = true, bold = true, opacity = 0.95 }: { x: number; y: number; text: string; size?: number; tone?: string; fill?: string; stroke?: boolean; bold?: boolean; opacity?: number }) {
+  const w = monoWidth(text, size) + 0.36
+  const h = size + 0.34
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} rx={0.07} fill={fill} fillOpacity={opacity} stroke={stroke ? tone : 'none'} strokeOpacity={0.4} strokeWidth={0.035} />
+      <text x={x + 0.18} y={y + h - 0.15} fontSize={size} fontFamily={FONT_MONO} fill={tone} fontWeight={bold ? 600 : 500} letterSpacing={0.01}>
+        {text}
+      </text>
+    </g>
+  )
+}
+
+function DimH({ x0, x1, y, label, color = C.inkSoft }: { x0: number; x1: number; y: number; label: string; color?: string }) {
+  const t = 0.16
+  return (
+    <g stroke={color} fill="none" strokeWidth={0.04}>
+      <line x1={x0} y1={y - 0.32} x2={x0} y2={y + 0.32} strokeOpacity={0.45} />
+      <line x1={x1} y1={y - 0.32} x2={x1} y2={y + 0.32} strokeOpacity={0.45} />
+      <line x1={x0} y1={y} x2={x1} y2={y} />
+      <line x1={x0 - t * 0.7} y1={y + t * 0.7} x2={x0 + t * 0.7} y2={y - t * 0.7} />
+      <line x1={x1 - t * 0.7} y1={y + t * 0.7} x2={x1 + t * 0.7} y2={y - t * 0.7} />
+      <text x={(x0 + x1) / 2} y={y - 0.18} textAnchor="middle" fontSize={0.5} fontFamily={FONT_MONO} fill={color} stroke="none" fontWeight={600}>
+        {label}
+      </text>
+    </g>
+  )
+}
+
+function DimV({ y0, y1, x, label, color = C.inkSoft }: { y0: number; y1: number; x: number; label: string; color?: string }) {
+  const t = 0.16
+  return (
+    <g stroke={color} fill="none" strokeWidth={0.04}>
+      <line x1={x - 0.32} y1={y0} x2={x + 0.32} y2={y0} strokeOpacity={0.45} />
+      <line x1={x - 0.32} y1={y1} x2={x + 0.32} y2={y1} strokeOpacity={0.45} />
+      <line x1={x} y1={y0} x2={x} y2={y1} />
+      <line x1={x - t * 0.7} y1={y0 + t * 0.7} x2={x + t * 0.7} y2={y0 - t * 0.7} />
+      <line x1={x - t * 0.7} y1={y1 + t * 0.7} x2={x + t * 0.7} y2={y1 - t * 0.7} />
+      <text x={x - 0.2} y={(y0 + y1) / 2} textAnchor="middle" fontSize={0.5} fontFamily={FONT_MONO} fill={color} stroke="none" fontWeight={600} transform={`rotate(-90 ${x - 0.2} ${(y0 + y1) / 2})`}>
+        {label}
+      </text>
+    </g>
+  )
+}
+
+function DimAligned({ a, b, off, label, color = C.inkSoft }: { a: Pt; b: Pt; off: number; label: string; color?: string }) {
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const len = Math.hypot(dx, dy)
+  if (len < 1e-6) return null
+  const ux = dx / len
+  const uy = dy / len
+  const nx = uy
+  const ny = -ux
+  const p0 = { x: a.x + nx * off, y: a.y + ny * off }
+  const p1 = { x: b.x + nx * off, y: b.y + ny * off }
+  const t = 0.15
+  const r3 = (v: number) => Number(v.toFixed(3))
+  const ang = r3((Math.atan2(dy, dx) * 180) / Math.PI)
+  const mx = r3((p0.x + p1.x) / 2)
+  const my = r3((p0.y + p1.y) / 2)
+  const pa = { x: r3(p0.x), y: r3(p0.y) }
+  const pb = { x: r3(p1.x), y: r3(p1.y) }
+  return (
+    <g stroke={color} fill="none" strokeWidth={0.04}>
+      <line x1={a.x} y1={a.y} x2={pa.x} y2={pa.y} strokeOpacity={0.35} />
+      <line x1={b.x} y1={b.y} x2={pb.x} y2={pb.y} strokeOpacity={0.35} />
+      <line x1={pa.x} y1={pa.y} x2={pb.x} y2={pb.y} />
+      <line x1={r3(pa.x - nx * t - ux * t * 0.6)} y1={r3(pa.y - ny * t - uy * t * 0.6)} x2={r3(pa.x + nx * t + ux * t * 0.6)} y2={r3(pa.y + ny * t + uy * t * 0.6)} />
+      <line x1={r3(pb.x - nx * t - ux * t * 0.6)} y1={r3(pb.y - ny * t - uy * t * 0.6)} x2={r3(pb.x + nx * t + ux * t * 0.6)} y2={r3(pb.y + ny * t + uy * t * 0.6)} />
+      <text x={mx} y={my} textAnchor="middle" dominantBaseline="central" fontSize={0.46} fontFamily={FONT_MONO} fill={color} stroke="none" fontWeight={600} transform={`rotate(${ang} ${mx} ${my}) translate(0 -0.36)`}>
+        {label}
+      </text>
+    </g>
+  )
+}
+
+/* ------------------------------------------------------------- Bãi 2 layer */
+
+function B2Layer({ b2, view, p }: { b2: B2Model; view: SheetView; p: string }) {
+  const outsideIds = new Set<string>()
+  for (const r of b2.rows) for (const id of r.outsideIds) outsideIds.add(id)
+  const canopy = b2.canopy
+  const overflowTop = canopy.y + canopy.h // mép dưới mái che
+  const boundaryBottom = 40.196
+
+  return (
+    <g>
+      {/* nền khu */}
+      <path d={polyPath(b2.poly)} fill={C.ground} />
+
+      {/* lối đi thật */}
+      {b2.aisles.map((a) => (
+        <polygon key={a.id} points={a.poly.map((q) => `${q.x.toFixed(2)},${q.y.toFixed(2)}`).join(' ')} fill={C.greenWash} fillOpacity={a.kind === 'entrance' ? 0.2 : 0.08} stroke={a.kind === 'entrance' ? C.green : 'none'} strokeWidth={a.kind === 'entrance' ? 0.06 : 0} strokeDasharray={a.kind === 'entrance' ? '0.3 0.18' : undefined} />
+      ))}
+
+      {/* dải đỗ thực dùng */}
+      {b2.rows.map((r) => {
+        const bad = r.outside > 0
+        return (
+          <g key={`strip-${r.id}`}>
+            <polygon points={r.strip.map((q) => `${q.x.toFixed(2)},${q.y.toFixed(2)}`).join(' ')} fill={bad ? '#f7e3de' : C.strip} stroke={bad ? C.red : C.stripLine} strokeWidth={bad ? 0.045 : 0.03} strokeDasharray={bad ? '0.34 0.22' : undefined} />
+          </g>
+        )
+      })}
+
+      {/* xe — mỗi đối tượng dữ liệu là một ký hiệu, dùng chung với 3D sau này */}
+      {b2.bikes.map((b) => (
+        <use key={b.id} data-bike-id={b.id} href={`#${p}bike`} transform={`translate(${b.x.toFixed(3)} ${b.y.toFixed(3)}) rotate(${b.angle.toFixed(2)})`} color={outsideIds.has(b.id) ? C.red : C.ink} />
+      ))}
+
+      {/* mã xe */}
+      {view.ids &&
+        b2.bikes.map((b) => (
+          <text key={`id-${b.id}`} x={b.x} y={b.y} textAnchor="middle" dominantBaseline="central" fontSize={0.2} fontFamily={FONT_MONO} fontWeight={600} fill={outsideIds.has(b.id) ? C.red : C.inkSoft} stroke={C.paper} strokeWidth={0.1} paintOrder="stroke">
+            {b.code}
+          </text>
+        ))}
+
+      {/* mái che: nét đứt + lớp phủ; phần vượt ranh tô gạch đỏ */}
+      {view.canopy && (
+        <g>
+          <rect x={canopy.x} y={canopy.y} width={canopy.w} height={canopy.h} fill={C.paper} fillOpacity={0.16} />
+          <rect x={canopy.x} y={canopy.y} width={canopy.w} height={canopy.h} fill={`url(#${p}canopy)`} />
+          <rect x={canopy.x + 0.06} y={canopy.y + 0.06} width={canopy.w - 0.12} height={canopy.h - 0.12} fill="none" stroke={C.ink} strokeOpacity={0.6} strokeWidth={0.08} strokeDasharray="0.66 0.32" />
+          {/* phần ngoài ranh */}
+          <rect x={canopy.x} y={boundaryBottom} width={canopy.w} height={Math.max(0.01, overflowTop - boundaryBottom)} fill="#f7e3de" fillOpacity={0.55} />
+          <rect x={canopy.x} y={boundaryBottom} width={canopy.w} height={Math.max(0.01, overflowTop - boundaryBottom)} fill={`url(#${p}overhatch)`} />
+          <rect x={canopy.x} y={boundaryBottom} width={canopy.w} height={Math.max(0.01, overflowTop - boundaryBottom)} fill="none" stroke={C.red} strokeWidth={0.09} strokeDasharray="0.5 0.28" />
+        </g>
+      )}
+
+      {/* ranh Bãi 2 (nét xanh dương theo ảnh) */}
+      <path d={polyPath(b2.poly)} fill="none" stroke={B2_BLUE} strokeWidth={0.17} strokeLinejoin="round" />
+
+      {/* ============ PHÂN LUỒNG ============ */}
+      {/* lối bao trên: đi sang trái */}
+      <CurveArrow d="M 38.6 4.35 C 33 4.2 28 3.9 22 3.6 M 22 3.6 C 15 3.3 11 3.1 8.6 3.1" tip={{ x: 8.1, y: 3.06 }} dir={{ x: -1, y: -0.06 }} color={C.green} width={0.13} head={0.6} />
+      <Arrow x0={33} y0={4.05} x1={27.5} y1={3.75} color={C.green} width={0.09} head={0.42} />
+      <Arrow x0={25} y0={3.7} x1={19.5} y1={3.45} color={C.green} width={0.09} head={0.42} />
+      {/* lối bao trái: đi xuống */}
+      <Arrow x0={7.0} y0={5.9} x1={7.0} y1={32.6} color={C.green} width={0.13} head={0.66} />
+      <Arrow x0={7.0} y0={13.6} x1={7.0} y1={16.4} color={C.green} width={0.09} head={0.42} />
+      <Arrow x0={7.0} y0={24.5} x1={7.0} y1={27.3} color={C.green} width={0.09} head={0.42} />
+      {/* lối bao phải: đi lên */}
+      <Arrow x0={41.8} y0={32.9} x1={41.8} y1={8.2} color={C.green} width={0.13} head={0.66} />
+      <Arrow x0={41.8} y0={26.0} x1={41.8} y1={23.2} color={C.green} width={0.09} head={0.42} />
+      <Arrow x0={41.8} y0={15.2} x1={41.8} y1={12.4} color={C.green} width={0.09} head={0.42} />
+      {/* lối lưu thông dưới: sang phải */}
+      <Arrow x0={2.6} y0={34.2} x1={20.5} y1={34.2} color={C.green} width={0.13} head={0.62} />
+      <Arrow x0={24} y0={34.2} x1={39.6} y1={34.2} color={C.green} width={0.13} head={0.62} />
+      {/* nhánh rẽ vào mái che (lệch trái) */}
+      <CurveArrow d="M 17.4 34.2 C 13.8 34.2 11.2 34.5 10.6 36.0 L 10.5 37.15" tip={{ x: 10.5, y: 37.5 }} dir={{ x: -0.02, y: 1 }} color={C.green} width={0.15} head={0.62} />
+      {/* lối ra đáy phải: mũi tên đỏ hướng ra đường 30/4 */}
+      <Arrow x0={35.2} y0={34.2} x1={47.4} y1={34.2} color={C.red} width={0.16} head={0.95} />
+      {/* lối ngang giữa các cụm */}
+      {b2.aisles
+        .filter((a) => a.kind === 'cross' || a.kind === 'central')
+        .map((a) => {
+          const ys = a.poly.map((q) => q.y)
+          const cy = (Math.min(...ys) + Math.max(...ys)) / 2
+          const xmax = Math.max(...a.poly.map((q) => q.x))
+          return (
+            <g key={`flow-${a.id}`}>
+              <Arrow x0={xmax - 0.5} y0={cy} x1={xmax - 0.05} y1={cy} color={C.green} width={0.07} head={0.3} />
+              <Arrow x0={xmax - 1.2} y0={cy} x1={xmax - 1.65} y1={cy} color={C.green} width={0.07} head={0.3} />
+              <Arrow x0={7.6} y0={cy} x1={7.05} y1={cy} color={C.green} width={0.07} head={0.3} />
+              <Arrow x0={8.3} y0={cy} x1={8.75} y1={cy} color={C.green} width={0.07} head={0.3} />
+            </g>
+          )
+        })}
+
+      {/* ============ NHÃN ============ */}
+      {/* nhãn cụm giữa: đặt trong lối ngang ngay dưới cụm (C4 ở lối giữa, C6 bên phải cùng lối) */}
+      {b2.groups
+        .filter((g) => g.zone === 'mid')
+        .map((g) => {
+          const rows = b2.rows.filter((r) => r.group === g.id)
+          const total = rows.reduce((s, r) => s + r.count, 0)
+          const at: Record<string, { x: number; y: number }> = {
+            C1: { x: 9.6, y: 9.4 },
+            C2: { x: 9.6, y: 14.3 },
+            C3: { x: 9.6, y: 19.2 },
+            C4: { x: 30.7, y: 24.25 },
+            C5: { x: 9.6, y: 29.3 },
+            C6: { x: 36.9, y: 29.3 },
+          }
+          const pos = at[g.id] ?? { x: 9.6, y: 9.4 }
+          return (
+            <text key={`lab-${g.id}`} x={pos.x} y={pos.y} dominantBaseline="central" fontSize={0.48} fontFamily={FONT_MONO} fontWeight={700} fill={C.ink}>
+              {`${g.id} · ${total} xe`}
+            </text>
+          )
+        })}
+
+      {/* số xe từng hàng viền */}
+      {b2.rows
+        .filter((r) => r.zone === 'edge')
+        .map((r) => {
+          const mid = Math.floor(r.bikeIds.length / 2)
+          const b = b2.bikes.find((x) => x.id === r.bikeIds[mid])
+          if (!b) return null
+          const label = `${r.count}`
+          return (
+            <g key={`cnt-${r.id}`}>
+              <rect x={b.x - 0.85} y={b.y - 0.42} width={1.7} height={0.84} rx={0.16} fill={C.paper} fillOpacity={0.9} stroke={C.ink} strokeOpacity={0.25} strokeWidth={0.03} />
+              <text x={b.x} y={b.y + 0.02} textAnchor="middle" dominantBaseline="central" fontSize={0.5} fontFamily={FONT_MONO} fontWeight={700} fill={C.ink}>
+                {label}
+              </text>
+            </g>
+          )
+        })}
+
+      {/* nhãn khu giữa + lối đi giữa */}
+      <Tag x={16.4} y={23.86} text="LỐI ĐI GIỮA 1,5 m" size={0.46} tone={C.ink} />
+      <Tag x={24.8} y={23.86} text="KHU GIỮA · 720 XE" size={0.46} tone={C.greenInk} />
+
+      {/* mã hàng (bật/tắt) */}
+      {view.ids &&
+        b2.rows.map((r) => {
+          const b = b2.bikes.find((x) => x.id === r.bikeIds[0])
+          if (!b) return null
+          return (
+            <text key={`rowid-${r.id}`} x={b.x} y={b.y - 1.05} textAnchor="middle" fontSize={0.4} fontFamily={FONT_MONO} fontWeight={700} fill={B2_BLUE}>
+              {r.id.replace('B2-', '')}
+            </text>
+          )
+        })}
+
+      {/* mái che: nhãn + cửa vào + vượt ranh */}
+      <g transform="rotate(-90 10.5 35.62)">
+        <text x={10.5} y={35.34} textAnchor="middle" fontSize={0.42} fontFamily={FONT_MONO} fontWeight={700} fill={C.greenInk}>
+          CỬA VÀO
+        </text>
+        <text x={10.5} y={35.86} textAnchor="middle" fontSize={0.42} fontFamily={FONT_MONO} fontWeight={700} fill={C.greenInk}>
+          MÁI CHE 2,2 m
+        </text>
+      </g>
+      <Tag x={1.5} y={41.15} text={`MÁI CHE · 5 HÀNG · ${fmtInt(b2.stats.canopy)} XE`} size={0.5} tone={C.ink} />
+      <Tag x={Math.max(1.2, 22 - 8.4)} y={boundaryBottom + 1.9} text={`VƯỢT RANH ĐÁY ${fmt(canopy.overflowDepth, 2)} m · ${fmtInt(b2.stats.outsideBikes)} XE NGOÀI RANH (~${Math.round(canopy.overflowArea)} m²)`} size={0.56} tone={C.red} fill={C.paper} />
+
+      {/* lối ra */}
+      <Tag x={37.2} y={35.15} text="LỐI RA · ĐƯỜNG 30/4 (TẠM TÍNH)" size={0.44} tone={C.red} />
+
+      {/* ============ KÍCH THƯỚC ============ */}
+      {view.dims && (
+        <g>
+          <DimH x0={0} x1={44.751} y={b2.canopy.y + b2.canopy.h + 1.9} label="44,751 m" color={C.ink} />
+          <DimV y0={7.546} y1={40.196} x={48.9} label="32,700 m" color={C.ink} />
+          <text x={-0.2} y={45.9} fontSize={0.46} fontFamily={FONT_MONO} fill={C.inkSoft} fontWeight={600}>
+            {'RANH 1.700 m² · DIỆN TÍCH ĐA GIÁC ' + fmt(b2.area, 0) + ' m²'}
+          </text>
+        </g>
+      )}
+    </g>
+  )
+}
+
+/* ------------------------------------------------------------ count table */
+
+function TableRow({ x, y, w, id, label, count, cap, access, outside, strong = false, bg }: { x: number; y: number; w: number; id?: string; label: string; count?: number | string; cap?: number | string; access?: string; outside?: number; strong?: boolean; bg?: string }) {
+  const rowH = 1.42
+  const fs = 0.6
+  return (
+    <g>
+      {bg && <rect x={x} y={y} width={w} height={rowH} fill={bg} />}
+      <line x1={x} y1={y + rowH} x2={x + w} y2={y + rowH} stroke={C.line} strokeWidth={0.03} strokeOpacity={0.8} />
+      {id !== undefined && (
+        <text x={x + 0.3} y={y + rowH / 2} dominantBaseline="central" fontSize={fs} fontFamily={FONT_MONO} fontWeight={700} fill={C.ink}>
+          {id}
+        </text>
+      )}
+      <text x={x + 3.9} y={y + rowH / 2} dominantBaseline="central" fontSize={fs} fontFamily={FONT_SANS} fontWeight={strong ? 700 : 500} fill={strong ? C.ink : C.inkSoft}>
+        {label.length > 46 ? label.slice(0, 45) + '…' : label}
+      </text>
+      {count !== undefined && (
+        <text x={x + w - 7.9} y={y + rowH / 2} textAnchor="end" dominantBaseline="central" fontSize={fs} fontFamily={FONT_MONO} fontWeight={strong ? 700 : 600} fill={C.ink}>
+          {count}
+        </text>
+      )}
+      {cap !== undefined && (
+        <text x={x + w - 5.7} y={y + rowH / 2} textAnchor="end" dominantBaseline="central" fontSize={0.52} fontFamily={FONT_MONO} fill={C.inkFaint}>
+          {`/${cap}`}
+        </text>
+      )}
+      {access !== undefined && (
+        <text x={x + w - 3.2} y={y + rowH / 2} textAnchor="middle" dominantBaseline="central" fontSize={0.52} fontFamily={FONT_MONO} fontWeight={700} fill={access === 'ok' ? C.greenInk : C.red}>
+          {access === 'ok' ? 'OK' : 'CHẶN'}
+        </text>
+      )}
+      {outside !== undefined && (
+        <text x={x + w - 0.3} y={y + rowH / 2} textAnchor="end" dominantBaseline="central" fontSize={0.52} fontFamily={FONT_MONO} fontWeight={outside > 0 ? 700 : 500} fill={outside > 0 ? C.red : C.inkFaint}>
+          {outside > 0 ? String(outside) : '—'}
+        </text>
+      )}
+    </g>
+  )
+}
+
+function CountTable({ b2, b1Total, x, y, w }: { b2: B2Model; b1Total: number; x: number; y: number; w: number }) {
+  const rowH = 1.42
+  const secH = 1.72
+  let cy = y
+  const rowsList = (zone: B2Zone) => b2.table.filter((r) => r.zone === zone)
+  const out = b2.issues.filter((i) => i.severity === 'error')
+
+  const head = (
+    <g>
+      <text x={x} y={cy + 1.15} fontSize={0.92} fontFamily={FONT_SANS} fontWeight={800} fill={C.ink} letterSpacing={0.02}>
+        BẢNG ĐẾM BÃI 2
+      </text>
+      <text x={x} y={cy + 2.15} fontSize={0.56} fontFamily={FONT_MONO} fill={C.inkSoft}>
+        {`ĐẾM TỰ ĐỘNG TỪ ${fmtInt(b2.stats.total)} ĐỐI TƯỢNG XE · CÙNG DỮ LIỆU VỚI 2D/3D/XUẤT FILE`}
+      </text>
+      <line x1={x} y1={cy + 2.55} x2={x + w} y2={cy + 2.55} stroke={C.ink} strokeWidth={0.08} />
+    </g>
+  )
+  cy += 2.75
+
+  const header = (
+    <g>
+      <rect x={x} y={cy} width={w} height={1.45} fill={C.ink} />
+      <text x={x + 0.3} y={cy + 0.74} dominantBaseline="central" fontSize={0.52} fontFamily={FONT_MONO} fontWeight={700} fill={C.paper} letterSpacing={0.04}>MÃ</text>
+      <text x={x + 3.9} y={cy + 0.74} dominantBaseline="central" fontSize={0.52} fontFamily={FONT_MONO} fontWeight={700} fill={C.paper} letterSpacing={0.04}>HẠNG MỤC</text>
+      <text x={x + w - 7.9} y={cy + 0.74} textAnchor="end" dominantBaseline="central" fontSize={0.52} fontFamily={FONT_MONO} fontWeight={700} fill={C.paper} letterSpacing={0.04}>ĐẾM</text>
+      <text x={x + w - 5.7} y={cy + 0.74} textAnchor="end" dominantBaseline="central" fontSize={0.48} fontFamily={FONT_MONO} fontWeight={700} fill={C.paper} letterSpacing={0.04}>TỐI ĐA</text>
+      <text x={x + w - 3.2} y={cy + 0.74} textAnchor="middle" dominantBaseline="central" fontSize={0.48} fontFamily={FONT_MONO} fontWeight={700} fill={C.paper} letterSpacing={0.04}>LẤY XE</text>
+      <text x={x + w - 0.3} y={cy + 0.74} textAnchor="end" dominantBaseline="central" fontSize={0.48} fontFamily={FONT_MONO} fontWeight={700} fill={C.paper} letterSpacing={0.04}>NGOÀI</text>
+    </g>
+  )
+  cy += 1.45
+
+  const sections: { zone: B2Zone; title: string; note: string }[] = [
+    { zone: 'mid', title: 'A · KHU GIỮA', note: '4 cụm trên + 2 cụm dưới lối đi giữa · mỗi cụm 2 hàng đấu đầu × 60 xe' },
+    { zone: 'edge', title: 'B · HÀNG VIỀN', note: 'MỘT hàng tại mỗi dải: trên, góc vát, phải, 2 đoạn trái, dải trên mái (ngắt tại cửa)' },
+    { zone: 'canopy', title: 'C · MÁI CHE', note: '5 hàng bên trong phạm vi mái che · hàng viền phía trên là hàng riêng' },
+  ]
+
+  const blocks: React.ReactNode[] = []
+  for (const sec of sections) {
+    const list = rowsList(sec.zone)
+    const sub = list.reduce((a, r) => a + r.count, 0)
+    const outN = list.reduce((a, r) => a + r.outside, 0)
+    blocks.push(
+      <g key={`sec-${sec.zone}`}>
+        <rect x={x} y={cy} width={w} height={secH} fill="#eef1ec" />
+        <text x={x + 0.3} y={cy + 0.62} fontSize={0.58} fontFamily={FONT_MONO} fontWeight={700} fill={C.ink} letterSpacing={0.04}>
+          {sec.title}
+        </text>
+        <text x={x + 0.3} y={cy + 1.32} fontSize={0.5} fontFamily={FONT_SANS} fill={C.inkSoft}>
+          {sec.note}
+        </text>
+        <text x={x + w - 0.3} y={cy + 0.9} textAnchor="end" dominantBaseline="central" fontSize={0.62} fontFamily={FONT_MONO} fontWeight={700} fill={C.ink}>
+          {`${fmtInt(sub)} xe`}
+        </text>
+      </g>,
+    )
+    cy += secH
+    for (const r of list) {
+      const label = r.zone === 'mid' ? `${r.label} · 2 hàng × ${r.count / 2} xe` : r.label
+      blocks.push(<TableRow key={`tr-${r.id}`} x={x} y={cy} w={w} id={r.id} label={label} count={r.count} cap={r.capacity} access={r.access} outside={r.outside} />)
+      cy += rowH
+    }
+    blocks.push(
+      <g key={`sub-${sec.zone}`}>
+        <rect x={x} y={cy} width={w} height={1.5} fill="#f1f3ee" />
+        <text x={x + 0.3} y={cy + 0.75} dominantBaseline="central" fontSize={0.56} fontFamily={FONT_MONO} fontWeight={700} fill={C.ink}>
+          {`CỘNG ${sec.title.replace(/^[A-C] · /, '')}`}
+        </text>
+        <text x={x + w - 0.3} y={cy + 0.75} textAnchor="end" dominantBaseline="central" fontSize={0.58} fontFamily={FONT_MONO} fontWeight={700} fill={outN > 0 ? C.red : C.ink}>
+          {`${fmtInt(sub)} xe${outN > 0 ? ` · ${fmtInt(outN)} xe ngoài ranh` : ''}`}
+        </text>
+      </g>,
+    )
+    cy += 1.5
+  }
+
+  // tổng
+  const totals = (
+    <g>
+      <rect x={x} y={cy + 0.25} width={w} height={1.85} fill={C.ink} />
+      <text x={x + 0.3} y={cy + 1.17} dominantBaseline="central" fontSize={0.64} fontFamily={FONT_MONO} fontWeight={700} fill={C.paper}>
+        {`TỔNG BÃI 2 (ĐẾM TỪ DỮ LIỆU) — ${fmtInt(b2.stats.total)} XE`}
+      </text>
+      <text x={x + w - 0.3} y={cy + 1.17} textAnchor="end" dominantBaseline="central" fontSize={0.64} fontFamily={FONT_MONO} fontWeight={700} fill={b2.stats.outsideBikes > 0 ? '#ffb4a6' : C.paper}>
+        {`${b2.stats.outsideBikes > 0 ? `${fmtInt(b2.stats.outsideBikes)} NGOÀI RANH` : 'ĐẠT'}`}
+      </text>
+      <text x={x + 0.3} y={cy + 2.95} fontSize={0.58} fontFamily={FONT_MONO} fill={C.ink}>
+        {`BÃI 1 (GIỮ NGUYÊN) ${fmtInt(b1Total)} XE  +  BÃI 2 ${fmtInt(b2.stats.total)} XE  =  TỔNG DỰ ÁN ${fmtInt(b1Total + b2.stats.total)} XE`}
+      </text>
+      <line x1={x} y1={cy + 3.35} x2={x + w} y2={cy + 3.35} stroke={C.ink} strokeWidth={0.05} />
+    </g>
+  )
+  cy += 3.7
+
+  // vướng mắc
+  const blockers = (
+    <g>
+      <text x={x} y={cy + 0.65} fontSize={0.62} fontFamily={FONT_MONO} fontWeight={700} fill={C.red} letterSpacing={0.04}>
+        VƯỚNG MẮC PHẢI QUYẾT TRƯỚC KHI CHỐT
+      </text>
+      {out.slice(0, 4).map((issue, i) => {
+        const words = issue.title.split(' ')
+        const lines: string[] = []
+        let cur = ''
+        for (const wd of words) {
+          if ((cur + ' ' + wd).trim().length > 86) {
+            lines.push(cur.trim())
+            cur = wd
+          } else cur = (cur + ' ' + wd).trim()
+        }
+        if (cur) lines.push(cur)
+        const node = (
+          <g key={`iss-${i}`} transform={`translate(0 ${cy + 1.55 + i * 2.3})`}>
+            <circle cx={x + 0.3} cy={-0.18} r={0.16} fill={C.red} />
+            {lines.slice(0, 2).map((ln, j) => (
+              <text key={j} x={x + 0.75} y={j * 0.76} fontSize={0.56} fontFamily={FONT_SANS} fontWeight={j === 0 ? 600 : 400} fill={j === 0 ? C.red : C.inkSoft}>
+                {ln}
+              </text>
+            ))}
+          </g>
+        )
+        return node
+      })}
+      <text x={x} y={cy + 1.55 + 4 * 2.3 + 0.35} fontSize={0.5} fontFamily={FONT_MONO} fill={C.inkFaint}>
+        {'RANH/KÍCH THƯỚC SUY TỪ ẢNH + 44.751 / 32.700 / 10.329 / 5.851 · PHẦN THIẾU = TẠM TÍNH'}
+      </text>
+    </g>
+  )
+
+  return (
+    <g>
+      {head}
+      {header}
+      {blocks}
+      {totals}
+      {blockers}
+    </g>
+  )
+}
+
+/* -------------------------------------------------------------- the sheet */
+
+interface OverviewSvgProps {
+  b1: PlanModel
+  b1Report: CheckReport
+  b2: B2Model
+  scope: OverviewScope
+  view: SheetView
+  svgRef?: Ref<SVGSVGElement>
+  prefix?: string
+  width?: number | string
+  height?: number | string
+  className?: string
+  style?: CSSProperties
+  date?: string
+}
+
+export function OverviewContent({ b1, b1Report, b2, scope, view, prefix = 'ov', date = '31/12/2026' }: { b1: PlanModel; b1Report: CheckReport; b2: B2Model; scope: OverviewScope; view: SheetView; prefix?: string; date?: string }) {
+  const g = overviewGeometry(b2, b1.H, scope)
+  const p = `${prefix}-`
+  const b1Total = b1.bikes.length
+  const title = scope === 'all' ? 'MẶT BẰNG TỔNG THỂ · BÃI 1 + BÃI 2' : 'BÃI 2 · PHƯƠNG ÁN KIỂM TRA 2D'
+  const sub =
+    scope === 'all'
+      ? `PTSC M&C · BÃI XE MÁY 1.524 m² (BÃI 1, giữ nguyên) + 1.700 m² (BÃI 2) · ${fmtInt(b1Total)} + ${fmtInt(b2.stats.total)} = ${fmtInt(b1Total + b2.stats.total)} XE`
+      : `PTSC M&C · BÃI 2 · 1.700 m² · ${fmtInt(b2.stats.total)} XE · BẢN KIỂM TRA TRƯỚC KHI LÀM 3D`
+
+  const b1View: SheetView = { canopy: view.canopy, dims: false, ids: view.ids }
+
+  return (
+    <>
+      <SheetDefs p={p} />
+      <defs>
+        <pattern id={`${p}overhatch`} patternUnits="userSpaceOnUse" width={0.72} height={0.72} patternTransform="rotate(45)">
+          <line x1={0} y1={0} x2={0} y2={0.72} stroke={C.red} strokeWidth={0.12} strokeOpacity={0.5} />
+        </pattern>
+      </defs>
+      <rect x={0} y={0} width={g.SW} height={g.SH} fill={C.sheet} />
+      <rect x={0.3} y={0.3} width={g.SW - 0.6} height={g.SH - 0.6} fill="none" stroke={C.ink} strokeOpacity={0.3} strokeWidth={0.06} />
+
+      {/* đầu trang */}
+      <g>
+        <rect x={0} y={0} width={g.SW} height={6.9} fill="#eef1ec" />
+        <text x={2.6} y={2.15} fontSize={0.58} fontFamily={FONT_MONO} fontWeight={600} fill={C.inkSoft} letterSpacing={0.1}>
+          PTSC M&C · BÃI XE MÁY · HỒ SƠ KIỂM TRA NỘI BỘ
+        </text>
+        <text x={2.6} y={4.05} fontSize={1.82} fontFamily={FONT_SANS} fontWeight={800} fill={C.ink} letterSpacing={-0.01}>
+          {title}
+        </text>
+        <text x={2.6} y={5.45} fontSize={0.62} fontFamily={FONT_MONO} fill={C.inkSoft}>
+          {sub}
+        </text>
+        <text x={g.SW - 2.6} y={2.35} textAnchor="end" fontSize={0.58} fontFamily={FONT_MONO} fill={C.inkSoft}>
+          {`NGÀY ${date} · TỈ LỆ XEM TRÊN MÀN HÌNH · ĐƠN VỊ: MÉT`}
+        </text>
+        <text x={g.SW - 2.6} y={4.05} textAnchor="end" fontSize={0.64} fontFamily={FONT_MONO} fontWeight={700} fill={C.red}>
+          {scope === 'all' ? `BÃI 2: ${fmtInt(b2.stats.outsideBikes)} XE NGOÀI RANH · ${b2.issues.filter((i) => i.severity === 'error').length} VƯỚNG MẮC` : `2D KIỂM TRA · CHƯA LÀM 3D`}
+        </text>
+        <line x1={0} y1={6.9} x2={g.SW} y2={6.9} stroke={C.ink} strokeOpacity={0.3} strokeWidth={0.05} />
+      </g>
+
+      {/* chú giải */}
+      {scope === 'all' && (
+        <g transform={`translate(${g.b1x} ${g.b1y - 1.5})`}>
+          <rect x={0} y={-0.28} width={0.6} height={0.6} fill={C.paper} stroke={C.ink} strokeWidth={0.1} />
+          <text x={0.9} y={0.28} fontSize={0.56} fontFamily={FONT_MONO} fontWeight={700} fill={C.ink}>
+            {`BÃI 1 · 1.524 m² · ${fmtInt(b1Total)} XE · GIỮ NGUYÊN (KHÔNG SỬA)`}
+          </text>
+          <rect x={26.6} y={-0.28} width={0.6} height={0.6} fill={C.paper} stroke={B2_BLUE} strokeWidth={0.12} />
+          <text x={27.5} y={0.28} fontSize={0.56} fontFamily={FONT_MONO} fontWeight={700} fill={B2_BLUE}>
+            {`BÃI 2 · 1.700 m² · ${fmtInt(b2.stats.total)} XE · ĐANG KIỂM TRA`}
+          </text>
+        </g>
+      )}
+
+      {/* Bãi 1 (nguyên bản, chỉ là lớp nền trong hệ toạ độ chung) */}
+      {scope === 'all' && (
+        <g transform={`translate(${g.b1x} ${g.b1y})`}>
+          <PlanLayer model={b1} report={b1Report} view={b1View} p={p} />
+        </g>
+      )}
+
+      {/* Bãi 2 */}
+      <g transform={`translate(${g.b2x} ${g.b2y})`}>
+        <B2Layer b2={b2} view={view} p={p} />
+      </g>
+
+      {/* kích thước khe giữa hai bãi tại cạnh trên: từ đầu cạnh trên Bãi 1 đến góc trên–trái Bãi 2 */}
+      {scope === 'all' && (
+        <DimAligned
+          a={{ x: g.b1x + 23.654, y: g.b1y }}
+          b={{ x: g.b2x + 4.82, y: g.b2y + 1.68 }}
+          off={-1.15}
+          label="10,329 m (tạm tính)"
+          color={C.inkSoft}
+        />
+      )}
+
+      {/* bảng đếm */}
+      <CountTable b2={b2} b1Total={b1Total} x={g.table.x} y={g.table.y} w={g.table.w} />
+
+      {/* chân trang */}
+      <text x={2.6} y={g.SH - 1.5} fontSize={0.5} fontFamily={FONT_MONO} fill={C.inkFaint}>
+        {'BẢN KIỂM TRA NỘI BỘ — KHÔNG PHẢI CAD ĐÃ THẨM ĐỊNH, KHÔNG XÁC NHẬN PCCC. BÃI 1 GIỮ NGUYÊN 850 XE (TAG bai1-850-baseline).'}
+      </text>
+    </>
+  )
+}
+
+export function OverviewSvg({ b1, b1Report, b2, scope, view, svgRef, prefix = 'ov', width, height, className, style, date = '31/12/2026' }: OverviewSvgProps) {
+  const g = overviewGeometry(b2, b1.H, scope)
+  return (
+    <svg
+      ref={svgRef}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox={`0 0 ${g.SW} ${g.SH}`}
+      width={width}
+      height={height}
+      className={className}
+      style={style}
+      preserveAspectRatio="xMidYMid meet"
+      role="img"
+      aria-label={`Mặt bằng ${scope === 'all' ? 'tổng thể Bãi 1 và Bãi 2' : 'Bãi 2'} — Bãi 1 ${b1.bikes.length} xe, Bãi 2 ${b2.stats.total} xe`}
+    >
+      <OverviewContent b1={b1} b1Report={b1Report} b2={b2} scope={scope} view={view} prefix={prefix} date={date} />
+    </svg>
+  )
+}
