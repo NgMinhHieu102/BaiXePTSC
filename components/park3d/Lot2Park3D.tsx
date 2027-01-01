@@ -15,6 +15,7 @@ import { Instances, type InstanceItem } from './scene/Instances'
 import { asphaltTexture, concreteTexture, fenceTexture, signTexture } from './textures'
 import { PAL } from './palette'
 import { cn } from '@/lib/utils'
+import { GateControl } from './scene/GateControl'
 
 type View='overview'|'top'|'gate'|'inside'|'canopy'
 function goal(view:View):CameraGoal {
@@ -89,6 +90,7 @@ function Fence({data}:{data:Lot2Scene}){
  useEffect(()=>()=>{box.dispose();material.dispose();meshMat.dispose();sign.dispose()},[box,material,meshMat,sign])
  return <group>
   <Instances geometry={box} material={material} items={items} castShadow/>
+  <GateControl position={[W-.4,0,(gateTop+borderY)/2]} rotation={-Math.PI/2} width={borderY-gateTop} entrySide={-1}/>
   {panels.map((p,i)=><mesh key={i} position={[p.x,.82,p.z]} rotation={[0,p.angle,0]} material={meshMat}><planeGeometry args={[p.len,1.15]}/></mesh>)}
   <mesh position={[W+.02,2.8,(gateTop+borderY)/2]} rotation={[0,Math.PI/2,0]} material={sign}><planeGeometry args={[2.7,.5]}/></mesh>
  </group>

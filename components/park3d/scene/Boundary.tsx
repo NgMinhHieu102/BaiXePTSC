@@ -7,6 +7,7 @@ import type { PlanModel } from '@/lib/plan/types'
 import { PAL } from '../palette'
 import { fenceTexture, signTexture } from '../textures'
 import { Instances, type InstanceItem } from './Instances'
+import { GateControl } from './GateControl'
 
 const FENCE_H = 1.25
 const FENCE_BASE = 0.25
@@ -111,7 +112,10 @@ export function Boundary({ model, shape, runs }: Props) {
         </mesh>
       ))}
 
-      {/* cổng chính trên cạnh vát: trụ khung và dầm ngang xoay theo hướng cạnh vát; không có trụ kiểm soát trong làn */}
+      {main?.center && main.edge && main.opening && <GateControl
+        position={[main.center.x + main.edge.inward.x*.4, 0, main.center.y + main.edge.inward.y*.4]}
+        rotation={-main.edge.angle} width={main.opening.width}/>}
+      {/* Khung cổng xoay theo cạnh vát. */}
       {main?.edge && main.opening && main.center && main.posts && (
         <group>
           {main.posts.map((post, i) => (

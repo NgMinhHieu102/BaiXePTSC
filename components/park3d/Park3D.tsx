@@ -621,7 +621,7 @@ export function Park3D({ model, report, registerExport }: Park3DProps) {
                   <p className="text-[11px] leading-snug text-ink-2">
                     Khung cổng xoay theo hướng cạnh vát nối cạnh trên với cạnh phải (ngay trên bồn hoa phải). Khoảng mở{' '}
                     <span className="font-mono text-ink">{mainGate?.opening ? fmt(mainGate.opening.width) : '—'} m</span> = 2 làn ×{' '}
-                    <span className="font-mono text-ink">{mainGate?.lanes[0] ? fmt(mainGate.lanes[0].clearW) : '—'} m</span> (RA + VÀO); phần còn lại của cạnh vát là hàng rào và trụ khung. Không đặt trụ kiểm soát.
+                    <span className="font-mono text-ink">{mainGate?.lanes[0] ? fmt(mainGate.lanes[0].clearW) : '—'} m</span> (RA + VÀO) theo mặt bằng. Mô hình 3D bổ sung đảo giữa rộng 0,44 m, trụ phát/thu vé, camera biển số và hai barrier. Bấm trụ barrier để mở/đóng. Đảo làm giảm bề rộng thông xe thực tế; kích thước làn cần được điều chỉnh khi chốt mặt bằng.
                   </p>
                 </div>
 
