@@ -1,0 +1,22 @@
+<svg width="100" height="120" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- PetroVietnam PTSC Logo -->
+  
+  <!-- Blue background -->
+  <rect width="100" height="120" fill="#0086C8"/>
+  
+  <!-- Red flame symbol -->
+  <g transform="translate(30, 20)">
+    <!-- Left flame -->
+    <path d="M 0 50 Q 0 30 5 20 Q 10 10 15 5 Q 12 15 12 25 Q 12 40 8 50 L 0 50 Z" fill="#FF0000"/>
+    
+    <!-- Right flame (larger) -->
+    <path d="M 15 0 Q 20 5 23 15 Q 26 25 27 35 Q 28 45 26 55 Q 24 65 20 70 L 12 70 Q 16 60 17 50 Q 18 40 16 30 Q 14 20 10 10 L 15 0 Z" fill="#FF0000"/>
+  </g>
+  
+  <!-- PETROVIETNAM text -->
+  <text x="50" y="95" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="white" text-anchor="middle">PETROVIETNAM</text>
+  
+  <!-- PTSC box -->
+  <rect x="5" y="100" width="90" height="15" fill="white"/>
+  <text x="50" y="111" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#FF0000" text-anchor="middle">PTSC</text>
+</svg>

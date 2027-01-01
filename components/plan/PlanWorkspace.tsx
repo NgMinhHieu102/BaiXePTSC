@@ -214,21 +214,16 @@ export function PlanWorkspace({initialScope='b2',initialMode='2d'}:{initialScope
         {/* ------------------------------------------------ thanh tiêu đề */}
         <header className="flex h-auto md:h-13 shrink-0 items-center gap-2 md:gap-4 border-b border-line bg-panel px-2 py-2 md:px-4 md:py-0 flex-wrap md:flex-nowrap">
           <div className="flex min-w-0 items-center gap-2 md:gap-3 flex-1 md:flex-initial">
-            <span className="flex h-7 w-7 md:h-8 md:w-8 shrink-0 items-center justify-center rounded-md bg-ink text-panel">
-              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 md:h-4.5 md:w-4.5" aria-hidden fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round">
-                <circle cx="5" cy="14.5" r="2.6" />
-                <circle cx="15" cy="14.5" r="2.6" />
-                <path d="M5 14.5 8 8h4l1.6 3.2M8 8 6.6 5.6H5M12 8l3 6.5" />
-                <path d="M11.2 5.4h2.2" />
-              </svg>
+            <span className="flex h-7 w-7 md:h-8 md:w-8 shrink-0 items-center justify-center rounded overflow-hidden bg-white">
+              <img src="/ptsc-logo.png" alt="PTSC" className="h-full w-full object-contain" />
             </span>
             <div className="min-w-0 leading-tight">
               <div className="truncate font-mono text-[8px] md:text-[9.5px] font-medium uppercase tracking-[0.14em] text-ink-3">
                 {mode === '3d'
-                  ? scope === 'all3d' ? 'PTSC M&C · Bãi 1 + Bãi 2 · Phối cảnh 3D tổng thể' : `PTSC M&C · Bãi ${scope === 'b2' ? '2 · 1.700' : '1 · 1.524'} m² · Phối cảnh 3D`
+                  ? scope === 'all3d' ? 'PTSC M&C Yard · Bãi 1 + Bãi 2 · Phối cảnh 3D tổng thể' : `PTSC M&C Yard · Bãi ${scope === 'b2' ? '2 · 1.700' : '1 · 1.524'} m² · Phối cảnh 3D`
                   : scope === 'b2'
-                      ? 'PTSC M&C · Bãi xe máy 1.700 m² · Bãi 2'
-                      : 'PTSC M&C · Bãi xe máy 1.524 m² · Bãi 1'}
+                      ? 'PTSC M&C Yard · Bãi xe máy 1.700 m² · Bãi 2'
+                      : 'PTSC M&C Yard · Bãi xe máy 1.524 m² · Bãi 1'}
               </div>
               <h1 className="whitespace-nowrap text-[13px] md:text-[15px] font-semibold tracking-tight text-ink">
                 {mode === '3d'

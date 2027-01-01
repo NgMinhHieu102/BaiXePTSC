@@ -17,9 +17,13 @@ const jetbrains = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'PTSC M&C — Bãi 1, Bãi 2 và 3D tổng thể',
-  description: 'Hai bản vẽ riêng: Bãi 1 có 850 xe; Bãi 2 có 1.200 xe. Xem mặt bằng, xuất SVG, PNG và in PDF.',
+  title: 'PTSC M&C — Bãi xe máy 1.524m² & 1.700m²',
+  description: 'PetroVietnam Technical Services Corporation (PTSC) M&C Yard - Hai bản vẽ bãi xe máy: Bãi 1 (850 xe - 1.524m²) và Bãi 2 (1.200 xe - 1.700m²). Xem mặt bằng 2D, phối cảnh 3D, xuất SVG/PNG và in PDF A3.',
   generator: 'v0.app',
+  icons: {
+    icon: '/ptsc-logo.png',
+    apple: '/ptsc-logo.png',
+  },
 }
 
 export const viewport: Viewport = {
