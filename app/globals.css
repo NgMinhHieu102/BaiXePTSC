@@ -17,6 +17,12 @@
   --color-flow: #2fa05a;
   --color-flow-ink: #1c7a43;
   --color-alert: #bf3f2c;
+
+  --breakpoint-xs: 480px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
 }
 
 @layer base {
@@ -34,6 +40,18 @@
   }
   input[type='checkbox'] {
     cursor: pointer;
+  }
+}
+
+/* Mobile touch improvements */
+@media (max-width: 768px) {
+  button {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  
+  svg {
+    touch-action: pan-x pan-y;
   }
 }
 

@@ -53,7 +53,7 @@ function ToolButton({ onClick, active, label, title, children }: { onClick: () =
       aria-label={title}
       aria-pressed={active}
       className={cn(
-        'inline-flex h-8 shrink-0 items-center whitespace-nowrap gap-1.5 rounded-md px-2 text-[11.5px] font-medium transition-colors',
+        'inline-flex h-7 md:h-8 shrink-0 items-center whitespace-nowrap gap-1 md:gap-1.5 rounded-md px-1.5 md:px-2 text-[10.5px] md:text-[11.5px] font-medium transition-colors',
         active ? 'bg-ink text-panel' : 'text-ink-2 hover:bg-line-2 hover:text-ink',
       )}
     >
@@ -211,10 +211,10 @@ export function PlanWorkspace({initialScope='b2',initialMode='2d'}:{initialScope
     <>
       <div className="screen-root flex h-dvh flex-col overflow-hidden bg-desk text-ink">
         {/* ------------------------------------------------ thanh tiêu đề */}
-        <header className="flex h-13 shrink-0 items-center gap-4 border-b border-line bg-panel px-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-ink text-panel">
-              <svg viewBox="0 0 20 20" className="h-4.5 w-4.5" aria-hidden fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round">
+        <header className="flex h-auto md:h-13 shrink-0 items-center gap-2 md:gap-4 border-b border-line bg-panel px-2 py-2 md:px-4 md:py-0 flex-wrap md:flex-nowrap">
+          <div className="flex min-w-0 items-center gap-2 md:gap-3 flex-1 md:flex-initial">
+            <span className="flex h-7 w-7 md:h-8 md:w-8 shrink-0 items-center justify-center rounded-md bg-ink text-panel">
+              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 md:h-4.5 md:w-4.5" aria-hidden fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round">
                 <circle cx="5" cy="14.5" r="2.6" />
                 <circle cx="15" cy="14.5" r="2.6" />
                 <path d="M5 14.5 8 8h4l1.6 3.2M8 8 6.6 5.6H5M12 8l3 6.5" />
@@ -222,14 +222,14 @@ export function PlanWorkspace({initialScope='b2',initialMode='2d'}:{initialScope
               </svg>
             </span>
             <div className="min-w-0 leading-tight">
-              <div className="truncate font-mono text-[9.5px] font-medium uppercase tracking-[0.14em] text-ink-3">
+              <div className="truncate font-mono text-[8px] md:text-[9.5px] font-medium uppercase tracking-[0.14em] text-ink-3">
                 {mode === '3d'
                   ? scope === 'all3d' ? 'PTSC M&C · Bãi 1 + Bãi 2 · Phối cảnh 3D tổng thể' : `PTSC M&C · Bãi ${scope === 'b2' ? '2 · 1.700' : '1 · 1.524'} m² · Phối cảnh 3D`
                   : scope === 'b2'
                       ? 'PTSC M&C · Bãi xe máy 1.700 m² · Bãi 2'
                       : 'PTSC M&C · Bãi xe máy 1.524 m² · Bãi 1'}
               </div>
-              <h1 className="whitespace-nowrap text-[15px] font-semibold tracking-tight text-ink">
+              <h1 className="whitespace-nowrap text-[13px] md:text-[15px] font-semibold tracking-tight text-ink">
                 {mode === '3d'
                   ? scope === 'all3d' ? `3D tổng thể · ${(model.bikes.length+b2.stats.total).toLocaleString('vi-VN')} xe` : `Phối cảnh 3D Bãi ${scope === 'b2' ? '2 · 1.200 xe' : '1 · 850 xe'}`
                   : scope === 'b2'
@@ -239,30 +239,30 @@ export function PlanWorkspace({initialScope='b2',initialMode='2d'}:{initialScope
             </div>
           </div>
 
-          <div role="group" aria-label="Chế độ xem" className="ml-2 inline-flex items-center rounded-md border border-line bg-panel-2 p-0.5">
+          <div role="group" aria-label="Chế độ xem" className="inline-flex items-center rounded-md border border-line bg-panel-2 p-0.5 order-3 md:order-none md:ml-2">
             <button
               type="button"
               onClick={() => { if(scope === 'all3d')setScope('b2');setMode('2d') }}
               aria-pressed={mode === '2d'}
               className={cn(
-                'inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded px-2.5 text-[12px] font-medium transition-colors',
+                'inline-flex h-6 md:h-7 shrink-0 items-center gap-1 md:gap-1.5 whitespace-nowrap rounded px-1.5 md:px-2.5 text-[11px] md:text-[12px] font-medium transition-colors',
                 mode === '2d' ? 'bg-ink text-panel' : 'text-ink-2 hover:text-ink',
               )}
             >
-              <Square className="h-3.5 w-3.5" />
-              Mặt bằng
+              <Square className="h-3 w-3 md:h-3.5 md:w-3.5" />
+              <span className="hidden xs:inline">Mặt bằng</span>
             </button>
             <button
               type="button"
               onClick={() => setMode('3d')}
               aria-pressed={mode === '3d'}
               className={cn(
-                'inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded px-2.5 text-[12px] font-medium transition-colors',
+                'inline-flex h-6 md:h-7 shrink-0 items-center gap-1 md:gap-1.5 whitespace-nowrap rounded px-1.5 md:px-2.5 text-[11px] md:text-[12px] font-medium transition-colors',
                 mode === '3d' ? 'bg-ink text-panel' : 'text-ink-2 hover:text-ink',
               )}
             >
-              <Box className="h-3.5 w-3.5" />
-              Phối cảnh 3D
+              <Box className="h-3 w-3 md:h-3.5 md:w-3.5" />
+              <span className="hidden xs:inline">3D</span>
             </button>
           </div>
 
@@ -276,7 +276,7 @@ export function PlanWorkspace({initialScope='b2',initialMode='2d'}:{initialScope
                   aria-pressed={scope === s.id}
                   title={s.title}
                   className={cn(
-                    'inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded px-2.5 text-[12px] font-medium transition-colors',
+                    'inline-flex h-6 md:h-7 shrink-0 items-center whitespace-nowrap rounded px-1.5 md:px-2.5 text-[11px] md:text-[12px] font-medium transition-colors',
                     scope === s.id ? 'bg-ink text-panel' : 'text-ink-2 hover:text-ink',
                   )}
                 >
@@ -286,34 +286,34 @@ export function PlanWorkspace({initialScope='b2',initialMode='2d'}:{initialScope
             </div>
           )}
 
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className="ml-auto flex items-center gap-1 md:gap-1.5 w-full md:w-auto justify-end order-last md:order-none">
             {mode === '2d' ? (
               <>
                 <button
                   type="button"
                   onClick={exportSvg}
-                  className="inline-flex h-8 shrink-0 items-center whitespace-nowrap gap-1.5 rounded-md border border-line bg-panel px-2.5 text-[12px] font-medium text-ink transition-colors hover:bg-line-2"
+                  className="inline-flex h-7 md:h-8 shrink-0 items-center whitespace-nowrap gap-1 md:gap-1.5 rounded-md border border-line bg-panel px-2 md:px-2.5 text-[11px] md:text-[12px] font-medium text-ink transition-colors hover:bg-line-2"
                 >
-                  <FileCode className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Xuất SVG</span>
+                  <FileCode className="h-3 w-3 md:h-3.5 md:w-3.5" />
+                  <span className="hidden md:inline">Xuất SVG</span>
                 </button>
                 <button
                   type="button"
                   onClick={exportPng}
                   disabled={busy}
-                  className="inline-flex h-8 shrink-0 items-center whitespace-nowrap gap-1.5 rounded-md border border-line bg-panel px-2.5 text-[12px] font-medium text-ink transition-colors hover:bg-line-2 disabled:opacity-50"
+                  className="inline-flex h-7 md:h-8 shrink-0 items-center whitespace-nowrap gap-1 md:gap-1.5 rounded-md border border-line bg-panel px-2 md:px-2.5 text-[11px] md:text-[12px] font-medium text-ink transition-colors hover:bg-line-2 disabled:opacity-50"
                 >
-                  <FileImage className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">{busy ? 'Đang xuất…' : 'Xuất PNG'}</span>
+                  <FileImage className="h-3 w-3 md:h-3.5 md:w-3.5" />
+                  <span className="hidden md:inline">{busy ? 'Đang xuất…' : 'Xuất PNG'}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => window.print()}
                   title="In khổ A3, ẩn toàn bộ nút và bảng chỉnh sửa. Trong hộp thoại in: chọn A3, tỉ lệ 100%, bỏ đầu trang/chân trang."
-                  className="inline-flex h-8 shrink-0 items-center whitespace-nowrap gap-1.5 rounded-md bg-ink px-3 text-[12px] font-semibold text-panel transition-colors hover:bg-ink/85"
+                  className="inline-flex h-7 md:h-8 shrink-0 items-center whitespace-nowrap gap-1 md:gap-1.5 rounded-md bg-ink px-2 md:px-3 text-[11px] md:text-[12px] font-semibold text-panel transition-colors hover:bg-ink/85"
                 >
-                  <Printer className="h-3.5 w-3.5" />
-                  In PDF A3
+                  <Printer className="h-3 w-3 md:h-3.5 md:w-3.5" />
+                  <span className="hidden sm:inline">In PDF</span>
                 </button>
               </>
             ) : (
@@ -321,19 +321,19 @@ export function PlanWorkspace({initialScope='b2',initialMode='2d'}:{initialScope
                 <button
                   type="button"
                   onClick={() => export3dRef.current?.()}
-                  className="inline-flex h-8 shrink-0 items-center whitespace-nowrap gap-1.5 rounded-md bg-ink px-3 text-[12px] font-semibold text-panel transition-colors hover:bg-ink/85"
+                  className="inline-flex h-7 md:h-8 shrink-0 items-center whitespace-nowrap gap-1 md:gap-1.5 rounded-md bg-ink px-2 md:px-3 text-[11px] md:text-[12px] font-semibold text-panel transition-colors hover:bg-ink/85"
                 >
-                  <FileImage className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Xuất PNG 3D</span>
+                  <FileImage className="h-3 w-3 md:h-3.5 md:w-3.5" />
+                  <span className="hidden sm:inline">Xuất PNG</span>
                 </button>
                 {scope !== 'all3d' && (<button
                   type="button"
                   onClick={() => window.print()}
                   title="Trang in A3 luôn dùng bản mặt bằng 2D sạch."
-                  className="inline-flex h-8 shrink-0 items-center whitespace-nowrap gap-1.5 rounded-md border border-line bg-panel px-2.5 text-[12px] font-medium text-ink transition-colors hover:bg-line-2"
+                  className="inline-flex h-7 md:h-8 shrink-0 items-center whitespace-nowrap gap-1 md:gap-1.5 rounded-md border border-line bg-panel px-2 md:px-2.5 text-[11px] md:text-[12px] font-medium text-ink transition-colors hover:bg-line-2"
                 >
-                  <Printer className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">In PDF A3</span>
+                  <Printer className="h-3 w-3 md:h-3.5 md:w-3.5" />
+                  <span className="hidden sm:inline">In PDF</span>
                 </button>)}
               </>
             )}
@@ -349,7 +349,7 @@ export function PlanWorkspace({initialScope='b2',initialMode='2d'}:{initialScope
         <div className="flex min-h-0 flex-1">
           <div className="flex min-w-0 flex-1 flex-col">
             {/* thanh công cụ */}
-            <div className="flex h-11 shrink-0 items-center gap-0.5 border-b border-line bg-panel px-3">
+            <div className="flex h-10 md:h-11 shrink-0 items-center gap-0.5 border-b border-line bg-panel px-2 md:px-3 overflow-x-auto">
               <ToolButton onClick={() => zoomBy(1.3)} label="Phóng to" title="Phóng to">
                 <ZoomIn className="h-3.5 w-3.5" />
               </ToolButton>
@@ -359,11 +359,11 @@ export function PlanWorkspace({initialScope='b2',initialMode='2d'}:{initialScope
               <ToolButton onClick={() => setZoomView(null)} label="Vừa màn hình" title="Vừa màn hình">
                 <Maximize className="h-3.5 w-3.5" />
               </ToolButton>
-              <span className="mx-1 h-5 w-px bg-line" aria-hidden />
-              <span className="w-10 text-right font-mono text-[11px] tabular-nums text-ink-2" aria-live="polite">
+              <span className="mx-0.5 md:mx-1 h-5 w-px bg-line" aria-hidden />
+              <span className="w-8 md:w-10 text-right font-mono text-[10px] md:text-[11px] tabular-nums text-ink-2" aria-live="polite">
                 {zoomPct}%
               </span>
-              <span className="mx-2 h-5 w-px bg-line" aria-hidden />
+              <span className="mx-1 md:mx-2 h-5 w-px bg-line" aria-hidden />
               <ToolButton onClick={() => setView((v) => ({ ...v, canopy: !v.canopy }))} active={view.canopy} label="Mái che" title="Bật/tắt lớp mái che">
                 <Layers className="h-3.5 w-3.5" />
               </ToolButton>
@@ -373,7 +373,7 @@ export function PlanWorkspace({initialScope='b2',initialMode='2d'}:{initialScope
               <ToolButton onClick={() => setView((v) => ({ ...v, ids: !v.ids }))} active={view.ids} label="Mã xe" title="Bật/tắt mã từng xe">
                 <Hash className="h-3.5 w-3.5" />
               </ToolButton>
-              <span className="ml-auto hidden items-center gap-1.5 font-mono text-[10.5px] text-ink-3 lg:flex">
+              <span className="ml-auto hidden items-center gap-1.5 font-mono text-[10.5px] text-ink-3 lg:flex whitespace-nowrap">
                 Cuộn để phóng to · kéo để di chuyển · nhấp đúp để phóng nhanh
               </span>
             </div>
@@ -405,7 +405,7 @@ export function PlanWorkspace({initialScope='b2',initialMode='2d'}:{initialScope
             </svg>
 
             {scope === 'b1' && errorBanner && (
-              <div className="absolute left-1/2 top-4 z-10 flex max-w-[560px] -translate-x-1/2 items-start gap-2 rounded-lg border border-alert/40 bg-[#fdf3ef] px-3 py-2 text-[11.5px] leading-snug text-alert shadow-sm">
+              <div className="absolute left-1/2 top-2 md:top-4 z-10 flex max-w-[90%] md:max-w-[560px] -translate-x-1/2 items-start gap-1.5 md:gap-2 rounded-lg border border-alert/40 bg-[#fdf3ef] px-2 py-1.5 md:px-3 md:py-2 text-[10px] md:text-[11.5px] leading-snug text-alert shadow-sm">
                 <span className="mt-px font-mono font-bold">!</span>
                 <span>
                   Bố cục cần <b className="font-mono">{fmt(report.stats.needArea, 0)} m²</b> nhưng khu chỉ có <b className="font-mono">{fmt(report.stats.lotArea, 0)} m²</b>. Phần vượt
@@ -414,21 +414,21 @@ export function PlanWorkspace({initialScope='b2',initialMode='2d'}:{initialScope
               </div>
             )}
             {/* chân vùng vẽ */}
-            <div className="pointer-events-none absolute inset-x-4 bottom-3 z-10 flex items-end justify-between gap-4">
-              <div className="pointer-events-auto flex items-center gap-2 rounded-lg border border-line bg-panel/92 px-2.5 py-1.5 text-[10.5px] text-ink-2 shadow-sm backdrop-blur">
-                <span className="flex items-center gap-1.5" aria-hidden>
+            <div className="pointer-events-none absolute inset-x-2 md:inset-x-4 bottom-2 md:bottom-3 z-10 flex flex-col md:flex-row items-start md:items-end justify-between gap-2 md:gap-4">
+              <div className="pointer-events-auto flex items-center gap-1.5 md:gap-2 rounded-lg border border-line bg-panel/92 px-2 md:px-2.5 py-1 md:py-1.5 text-[9px] md:text-[10.5px] text-ink-2 shadow-sm backdrop-blur">
+                <span className="flex items-center gap-1 md:gap-1.5" aria-hidden>
                   <span className="block h-1 border-x border-b border-ink/60" style={{ width: `${Math.round(5 * cur.scale)}px` }} />
                   <span className="font-mono">5 m</span>
                 </span>
               </div>
-              <p className="pointer-events-auto rounded-lg border border-line bg-panel/92 px-2.5 py-1.5 text-[10.5px] text-ink-2 shadow-sm backdrop-blur">
+              <p className="pointer-events-auto rounded-lg border border-line bg-panel/92 px-2 md:px-2.5 py-1 md:py-1.5 text-[9px] md:text-[10.5px] text-ink-2 shadow-sm backdrop-blur">
                 Bản kiểm tra nội bộ — không phải CAD đã thẩm định, không xác nhận PCCC.
               </p>
             </div>
           </div>
           </div>
 
-          {scope === 'b1' && <Inspector params={params} update={update} model={model} report={report} onReset={reset} />}
+          {scope === 'b1' && <div className="hidden lg:block"><Inspector params={params} update={update} model={model} report={report} onReset={reset} /></div>}
 
         </div>
         )}
