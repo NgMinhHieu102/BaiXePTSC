@@ -120,7 +120,7 @@ export function Lot2Park3D({registerExport}:{registerExport?:(fn:(()=>Promise<vo
  const canopyModel=useMemo(()=>({canopy:data.canopy}),[data])
  const planters=useMemo(()=>[{id:'b2-bottom',label:'Bồn hoa Bãi 2',rect:{x:.1,y:LOT2_LAYOUT.landscapeY,w:LOT2_LAYOUT.W-.2,h:.9}}],[])
  if(error)return <div role="alert" className="flex flex-1 items-center justify-center bg-panel-2 p-8 text-center"><div><h2 className="font-semibold">Không khởi tạo được 3D Bãi 2</h2><p className="mt-2 text-sm text-ink-2">Hãy bật tăng tốc phần cứng của trình duyệt rồi tải lại trang.</p></div></div>
- const buttons:[View,string,typeof Move3d][]=[['overview','Toàn bãi',Move3d],['top','Nhìn từ trên',ArrowUp],['gate','Cổng · từ ngoài',DoorOpen],['inside','Cổng · từ trong',DoorOpen],['canopy','Mái che',Warehouse]]
+ const buttons:[View,string,typeof Move3d][]=[['overview','Toàn bãi',Move3d],['top','Nhìn từ trên',ArrowUp],['gate','Cổng · ngoài',DoorOpen],['inside','Cổng · trong',DoorOpen],['canopy','Mái che',Warehouse]]
  return <div className="relative min-h-0 flex-1 overflow-hidden bg-[#dce7ec]" data-lot2-3d="true" data-bike-count={data.bikes.length} data-status={ready?'ready':'loading'}>
   <SceneErrorBoundary onError={()=>setError(true)}>
    <Canvas shadows="percentage" dpr={[1,1.4]} camera={{position:[LOT2_LAYOUT.W+29,48,LOT2_LAYOUT.H+32],fov:38,near:.1,far:500}} gl={{antialias:true,preserveDrawingBuffer:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.05}} fallback={<div>Trình duyệt không hỗ trợ WebGL.</div>}>
@@ -135,15 +135,15 @@ export function Lot2Park3D({registerExport}:{registerExport?:(fn:(()=>Promise<vo
    </Canvas>
   </SceneErrorBoundary>
   <div className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-center gap-1 rounded-lg border border-line bg-panel/95 p-1.5 shadow-sm backdrop-blur">
-   {buttons.map(([id,label,Icon])=><button key={id} onClick={()=>setView(id)} aria-pressed={view===id} className={cn('inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs font-medium',view===id?'bg-ink text-panel':'text-ink-2 hover:bg-line-2')}><Icon className="h-4 w-4"/>{label}</button>)}
-   <span className="mx-1 h-6 border-l border-line"/>
-   <button onClick={()=>setCanopy(c=>c==='ghost'?'solid':c==='solid'?'hidden':'ghost')} className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs hover:bg-line-2"><Eye className="h-4 w-4"/>Mái: {canopy==='solid'?'đặc':canopy==='ghost'?'trong suốt':'ẩn'}</button>
-   <label className="flex gap-1.5 px-2 text-xs"><input type="checkbox" checked={lines} onChange={e=>setLines(e.target.checked)}/>Vạch đỗ</label>
-   <label className="flex gap-1.5 px-2 text-xs"><input type="checkbox" checked={arrows} onChange={e=>setArrows(e.target.checked)}/>Hướng đi</label>
-   <button disabled={!ready||busy} onClick={exportPng} className="ml-auto inline-flex items-center gap-1.5 rounded-md bg-ink px-3 py-2 text-xs text-panel disabled:opacity-50"><Download className="h-4 w-4"/>{busy?'Đang xuất…':'Xuất PNG 3D'}</button>
+   {buttons.map(([id,label,Icon])=><button key={id} onClick={()=>setView(id)} aria-pressed={view===id} title={label} className={cn('inline-flex h-8 items-center gap-1.5 rounded-md px-2 sm:px-3 text-xs font-medium transition-colors',view===id?'bg-ink text-panel':'text-ink-2 hover:bg-line-2')}><Icon className="h-3.5 w-3.5"/><span className="hidden sm:inline">{label}</span></button>)}
+   <span className="mx-1 h-5 w-px bg-line hidden sm:block"/>
+   <button onClick={()=>setCanopy(c=>c==='ghost'?'solid':c==='solid'?'hidden':'ghost')} title={`Mái: ${canopy==='solid'?'đặc':canopy==='ghost'?'trong suốt':'ẩn'}`} className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 sm:px-3 text-xs font-medium text-ink-2 hover:bg-line-2"><Eye className="h-3.5 w-3.5"/><span className="hidden sm:inline">Mái: {canopy==='solid'?'đặc':canopy==='ghost'?'trong suốt':'ẩn'}</span></button>
+   <label className="hidden md:flex items-center gap-1.5 px-2 text-xs text-ink-2"><input type="checkbox" checked={lines} onChange={e=>setLines(e.target.checked)} className="h-3.5 w-3.5"/>Vạch đỗ</label>
+   <label className="hidden md:flex items-center gap-1.5 px-2 text-xs text-ink-2"><input type="checkbox" checked={arrows} onChange={e=>setArrows(e.target.checked)} className="h-3.5 w-3.5"/>Hướng đi</label>
+   <button disabled={!ready||busy} onClick={exportPng} title="Xuất PNG 3D" className={cn('ml-auto inline-flex h-8 items-center gap-1.5 rounded-md px-2 sm:px-3 text-xs font-medium transition-colors',busy||!ready?'bg-ink/50 text-panel':'bg-ink text-panel hover:bg-ink/85')}><Download className="h-3.5 w-3.5"/><span className="hidden sm:inline">{busy?'Đang xuất…':'Xuất PNG'}</span></button>
   </div>
-  <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg border border-line bg-panel/95 px-3 py-2 text-xs text-ink-2 shadow-sm">Bãi 2 · <b>1.200 xe</b> · Rê để xoay · Cuộn để phóng to · Chuột phải để di chuyển · Phối cảnh minh họa theo bản 2D.</div>
-  {!ready&&<div className="pointer-events-none absolute bottom-4 right-4 rounded-lg bg-panel/95 px-3 py-2 text-xs">Đang dựng 1.200 xe…</div>}
+  <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg border border-line bg-panel/95 px-2 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-xs text-ink-2 shadow-sm">Bãi 2 · <b>1.200 xe</b> <span className="hidden sm:inline">· Rê để xoay · Cuộn để phóng to · Chuột phải để di chuyển · Phối cảnh minh họa theo bản 2D.</span></div>
+  {!ready&&<div className="pointer-events-none absolute bottom-4 right-4 rounded-lg bg-panel/95 px-2 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-xs">Đang dựng 1.200 xe…</div>}
  </div>
 }
 
