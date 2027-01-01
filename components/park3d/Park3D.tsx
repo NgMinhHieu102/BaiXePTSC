@@ -466,7 +466,7 @@ export function Park3D({ model, report, registerExport }: Park3DProps) {
 
       {/* thanh công cụ nổi */}
       <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-3">
-        <div className="pointer-events-auto flex max-w-[calc(100%-320px)] flex-wrap items-center gap-0.5 rounded-lg border border-line bg-panel/95 p-1 shadow-sm backdrop-blur">
+        <div className="pointer-events-auto hidden md:flex max-w-[calc(100%-320px)] flex-wrap items-center gap-0.5 rounded-lg border border-line bg-panel/95 p-1 shadow-sm backdrop-blur">
           <HudButton onClick={() => go('top')} active={preset === 'top'} title="Nhìn từ trên">
             <ArrowUp className="h-3.5 w-3.5" />
             <span>Nhìn từ trên</span>
