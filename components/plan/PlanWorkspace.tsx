@@ -235,7 +235,7 @@ export function PlanWorkspace({initialScope='b2',initialMode='2d'}:{initialScope
                   ? scope === 'all3d' ? `3D tổng thể · ${(model.bikes.length+b2.stats.total).toLocaleString('vi-VN')} xe` : `Phối cảnh 3D Bãi ${scope === 'b2' ? '2 · 1.200 xe' : '1 · 850 xe'}`
                   : scope === 'b2'
                       ? `Bãi 2 · ${b2.stats.total} xe · mặt bằng riêng`
-                      : 'Mặt bằng kiểm đếm & chỉnh sửa'}
+                      : 'Bãi 1 · 850 xe · mặt bằng riêng'}
               </h1>
             </div>
           </div>
