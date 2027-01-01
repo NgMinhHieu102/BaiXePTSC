@@ -290,7 +290,7 @@ function HudButton({
       aria-label={title}
       aria-pressed={active}
       className={cn(
-        'inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[11.5px] font-medium transition-colors',
+        'inline-flex h-8 items-center gap-1.5 rounded-md px-2 sm:px-3 text-[11.5px] font-medium transition-colors',
         active ? 'bg-ink text-panel' : 'text-ink-2 hover:bg-line-2 hover:text-ink',
       )}
     >
@@ -466,14 +466,14 @@ export function Park3D({ model, report, registerExport }: Park3DProps) {
 
       {/* thanh công cụ nổi */}
       <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-3">
-        <div className="pointer-events-auto flex max-w-[calc(100%-80px)] md:max-w-[calc(100%-320px)] flex-wrap items-center gap-0.5 rounded-lg border border-line bg-panel/95 p-1 shadow-sm backdrop-blur overflow-x-auto">
+        <div className="pointer-events-auto flex flex-wrap items-center gap-1 rounded-lg border border-line bg-panel/95 p-1.5 shadow-sm backdrop-blur">
           <HudButton onClick={() => go('top')} active={preset === 'top'} title="Nhìn từ trên">
             <ArrowUp className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Nhìn từ trên</span>
           </HudButton>
           <HudButton onClick={() => go('overview')} active={preset === 'overview'} title="Phối cảnh toàn bãi">
             <Move3d className="h-3.5 w-3.5" />
-            <span className="hidden lg:inline">Phối cảnh toàn bãi</span>
+            <span className="hidden sm:inline">Phối cảnh</span>
           </HudButton>
           <HudButton onClick={() => go('gate')} active={preset === 'gate'} title="Cổng chính trên cạnh vát — nhìn từ ngoài vào bãi">
             <DoorOpen className="h-3.5 w-3.5" />
@@ -485,7 +485,7 @@ export function Park3D({ model, report, registerExport }: Park3DProps) {
           </HudButton>
           <HudButton onClick={() => go('rear')} active={preset === 'rear'} title="Cận cảnh cổng sau nhìn từ phía nhà thi đấu">
             <DoorClosed className="h-3.5 w-3.5" />
-            <span className="hidden lg:inline">Cận cảnh cổng sau</span>
+            <span className="hidden xl:inline">Cổng sau · ngoài</span>
           </HudButton>
           <HudButton
             onClick={() => go('rearIn')}
@@ -493,22 +493,37 @@ export function Park3D({ model, report, registerExport }: Park3DProps) {
             title="Góc nhìn mới: đứng trong lối bao dưới nhìn xuyên cổng sau ra lối dẫn phía nhà thi đấu"
           >
             <Navigation className="h-3.5 w-3.5" />
-            <span className="hidden xl:inline">Cổng sau · từ trong</span>
+            <span className="hidden xl:inline">Cổng sau · trong</span>
           </HudButton>
           <HudButton onClick={() => go('canopy')} active={preset === 'canopy'} title="Cận cảnh dải mái che nhìn dọc lối bao dưới">
             <Warehouse className="h-3.5 w-3.5" />
-            <span className="hidden xl:inline">Cận cảnh mái che</span>
+            <span className="hidden xl:inline">Mái che</span>
           </HudButton>
           <span className="mx-1 h-5 w-px bg-line hidden sm:block" aria-hidden />
           <HudButton onClick={cycleCanopy} active={canopyMode !== 'hidden'} title="Ẩn/hiện mái che (đặc → trong suốt → ẩn)">
             {canopyMode === 'hidden' ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-            <span className="hidden xl:inline">Ẩn/hiện mái · {CANOPY_LABEL[canopyMode]}</span>
+            <span className="hidden sm:inline">Mái: {CANOPY_LABEL[canopyMode]}</span>
           </HudButton>
-          <span className="mx-1 h-5 w-px bg-line hidden sm:block" aria-hidden />
-          <HudButton onClick={exportPng} title="Xuất PNG 3D độ phân giải cao, không có giao diện điều khiển">
+          <label className="hidden md:flex items-center gap-1.5 px-2 text-[11px] text-ink-2">
+            <input type="checkbox" checked={showLines} onChange={(e) => setShowLines(e.target.checked)} className="h-3.5 w-3.5 accent-[var(--color-ink)]" />
+            Vạch đỗ
+          </label>
+          <label className="hidden md:flex items-center gap-1.5 px-2 text-[11px] text-ink-2">
+            <input type="checkbox" checked={showArrows} onChange={(e) => setShowArrows(e.target.checked)} className="h-3.5 w-3.5 accent-[var(--color-ink)]" />
+            Hướng đi
+          </label>
+          <button
+            onClick={exportPng}
+            disabled={busy}
+            title="Xuất PNG 3D độ phân giải cao, không có giao diện điều khiển"
+            className={cn(
+              'ml-auto inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[11.5px] font-medium transition-colors',
+              busy ? 'bg-ink/50 text-panel' : 'bg-ink text-panel hover:bg-ink/85'
+            )}
+          >
             <Download className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">{busy ? 'Đang xuất…' : 'Xuất PNG 3D'}</span>
-          </HudButton>
+            <span className="hidden sm:inline">{busy ? 'Đang xuất…' : 'Xuất PNG'}</span>
+          </button>
         </div>
 
         {/* bảng điều khiển thu gọn được */}
