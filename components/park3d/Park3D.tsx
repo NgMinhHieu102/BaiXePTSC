@@ -516,7 +516,7 @@ export function Park3D({ model, report, registerExport }: Park3DProps) {
           {panelOpen ? (
             <aside
               aria-label="Bảng điều khiển 3D"
-              className="w-[300px] max-w-[78vw] rounded-lg border border-line bg-panel/95 shadow-sm backdrop-blur"
+              className="w-[300px] max-w-[78vw] rounded-lg border border-line bg-panel/95 shadow-sm backdrop-blur hidden md:block"
             >
               <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
                 <span className="flex items-center gap-1.5 text-[12px] font-semibold text-ink">
@@ -641,7 +641,7 @@ export function Park3D({ model, report, registerExport }: Park3DProps) {
               aria-expanded={false}
               aria-label="Mở bảng điều khiển 3D"
               title="Mở bảng điều khiển 3D"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-panel/95 px-3 text-[11.5px] font-medium text-ink shadow-sm backdrop-blur transition-colors hover:bg-panel"
+              className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-panel/95 px-3 text-[11.5px] font-medium text-ink shadow-sm backdrop-blur transition-colors hover:bg-panel"
             >
               <Layers className="h-3.5 w-3.5" />
               Bảng điều khiển
